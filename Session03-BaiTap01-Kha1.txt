@@ -1,0 +1,106 @@
+1. Customer Service
+
+- Entity: Customer
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Entity
+@Table(name = "customers")
+public class Customer {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String fullName;
+    private String email;
+    private String password;
+    private String address;
+    
+}
+
+
+- Database: customer_db
+
+- API ví dụ: GET /api/v1/customers/{id} → trả về chi tiết thông tin khách hàng.
+
+
+
+2. Product Service
+
+- Entity: Product
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Entity
+@Table(name = "products")
+public class Product {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private Double price;
+    private Integer stockQuantity;
+    private String description;
+    
+}
+
+- Database: product_db
+
+- API ví dụ: GET /api/v1/products/{id} → trả về chi tiết thông tin sản phẩm.
+
+
+
+3. Order Service
+
+- Entity: Order
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
+@Entity
+@Table(name = "orders")
+public class Order {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private Long customerId;   // chỉ lưu ID, không lưu cả object Customer
+    private LocalDateTime orderDate;
+    private Double totalAmount;
+    private String status;
+    
+}
+
+- Database: order_db
+
+- API ví dụ: GET /api/v1/orders/{id} → trả về chi tiết thông tin đơn hàng.
+
+
+
+4. Lý do Order chỉ lưu customerId thay vì cả đối tượng Customer.
+
+- Tách biệt domain: Customer Service quản lý dữ liệu khách hàng, Order Service chỉ cần biết ID để tham chiếu.
+
+- Tránh coupling: Nếu lưu cả object Customer trong Order, sẽ vi phạm nguyên tắc Database per Service (Order sẽ phải truy cập DB của Customer).
+
+- Dễ mở rộng: Khi Customer thay đổi schema (ví dụ thêm số điện thoại), Order Service không bị ảnh hưởng.
+
+- DDD: Order chỉ quan tâm đến identity của Customer, không cần toàn bộ thông tin.
+
+
+5. Sơ đồ kiến trúc (mô tả bằng chữ)
+
++-------------------+        +-------------------+        +-------------------+
+|   CustomerService |        |   ProductService  |        |    OrderService   |
+|-------------------|        |-------------------|        |-------------------|
+| Customer Entity   |        | Product Entity    |        | Order Entity      |
+| customer_db       |        | product_db        |        | order_db          |
++-------------------+        +-------------------+        +-------------------+
+         |                           |                            |
+         |                           |                            |
+         +----------- REST API ------+----------- REST API -------+
+
+- Các service giao tiếp qua REST API, không truy cập trực tiếp DB của nhau.
